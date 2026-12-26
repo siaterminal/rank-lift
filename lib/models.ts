@@ -1,0 +1,5 @@
+import type { Arm } from "./statistics";
+export type Evidence={name:string; entity:string; slug:string; category?:string; question:string; questionSlug:string; week:string; count:number; total:number; models:string[]; source:string; brandSource:string; categorySource?:string; mode:"api"|"demo"; note?:string};
+export type Campaign={id:string;name:string;description:string;offer:string;evidence:Evidence;demo:boolean;createdAt:number;endsAt:number;target:number;baseline:number;mde:number;stats?:{A:Arm;B:Arm}};
+export const demoEvidence:Evidence={name:"모퉁이 커피",entity:"demo",slug:"demo",question:"우리 동네 카페를 추천해 줘",questionSlug:"demo",week:"시연용",count:4,total:6,models:["예시 AI 1","예시 AI 2","예시 AI 3","예시 AI 4"],source:"https://www.genrank.com/ko-kr",brandSource:"https://www.genrank.com/ko-kr",mode:"demo",note:"가상 매장 및 가상 수치입니다. GenRank 실측 결과가 아닙니다."};
+export const example:Campaign={id:"example",name:"모퉁이 커피",description:"편안한 오후, 갓 내린 커피 한 잔.",offer:"아메리카노 1,000원 할인",evidence:demoEvidence,demo:true,createdAt:0,endsAt:0,target:150,baseline:5,mde:10,stats:{A:{n:180,claims:39,visits:18},B:{n:180,claims:66,visits:36}}};
