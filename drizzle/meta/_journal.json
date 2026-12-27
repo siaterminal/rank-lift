@@ -8,6 +8,13 @@
       "when": 1798272420795,
       "tag": "0000_narrow_big_bertha",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798396407842,
+      "tag": "0001_shocking_vengeance",
+      "breakpoints": true
     }
   ]
 }

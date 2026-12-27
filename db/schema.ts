@@ -14,3 +14,13 @@ export const participants = sqliteTable("participants", {
 export const apiCache = sqliteTable("api_cache", {
   key:text("key").primaryKey(), value:text("value").notNull(), savedAt:integer("saved_at").notNull()
 });
+
+// Public, consented online choice studies are separate from coupon experiments.
+export const choiceStudies=sqliteTable("choice_studies",{
+ id:text("id").primaryKey(), snapshot:text("snapshot").notNull(),createdAt:integer("created_at").notNull(),endsAt:integer("ends_at").notNull(),
+});
+export const choiceVotes=sqliteTable("choice_votes",{
+ id:text("id").primaryKey(),study:text("study").notNull().references(()=>choiceStudies.id),
+ tokenHash:text("token_hash").notNull(),arm:text("arm").notNull(),side:integer("side").notNull(),
+ joinedAt:integer("joined_at").notNull(),choice:text("choice"),votedAt:integer("voted_at"),test:integer("test").notNull(),
+},t=>[uniqueIndex("choice_study_token").on(t.study,t.tokenHash,t.test),index("choice_study_group").on(t.study,t.test,t.arm)]);

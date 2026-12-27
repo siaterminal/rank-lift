@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {parseQuestions,discover,preferredPair,claimFor,crossRows} from "../lib/discovery.ts";
+const t={id:"a",name:"투썸",slug:"t"},r={id:"b",name:"컴포즈커피",slug:"c"};
+const a=(model_id:string,entities:any[],status="ok",week_start="2026-12-20",measured_at="2026-12-20T12:00:00Z")=>({model_id,entities,status,week_start,measured_at});
+const q=(slug:string,text:string,responses:any[],week_start="2026-12-20",methodology_version="v7.2")=>({question:{slug,text},week_start,methodology_version,models:["m1","m2","m3","m4","m5"].map(model_id=>({model_id,name:model_id})),responses});
+const x=q("cafes-best-general","일반 카페",[a("m1",[t,r]),a("m2",[r]),a("m3",[r]),a("m4",[t],"failed"),a("m5",[t],"ok","2026-12-13")]);
+const y=q("cafes-best-general-3","디저트 카페",[a("m1",[t,r,t]),a("m2",[t]),a("m3",[t]),a("m4",[r]),a("m2",[r],"ok","2026-12-20","2026-12-20T01:00:00Z")]);
+const z=q("cafes-transactional-general","저가 커피",[a("m1",[t],"ok","2026-12-27"),a("m2",[r],"ok","2026-12-27")],"2026-12-27","v7.3");
+const catalog=parseQuestions([x,y,z],1);
+assert.equal(catalog.questions.length,2,"different week/methodology excluded");
+const d=discover(catalog,t.id,r.id)!;
+assert.equal(d.models.length,3);assert.equal(d.best.question.slug,"cafes-best-general-3");assert.equal(d.best.target,3);assert.equal(d.best.rival,1);assert.equal(d.best.onlyTarget,2);assert.equal(d.best.both,1);
+assert.equal(d.weak!.target,1);assert.equal(d.weak!.rival,3);assert.ok(Math.abs(d.contrast!-4/3)<1e-8);
+assert.deepEqual(preferredPair(catalog),[t.id,r.id]);assert.equal(discover(catalog,t.id,t.id),null);
+assert.match(claimFor(d),/3개 유효 AI 답변 중 3개/);
+const nonMatched=crossRows([{...catalog.questions[0],answers:catalog.questions[0].answers.slice(0,2)},catalog.questions[1]],t.id,r.id);
+assert.equal(nonMatched.matched,false);
+console.log("같은 주·방법론·공통 AI 매칭, 중복/실패/다른 주 제외, 교차 격차 및 근거 문구 검증 통과");

@@ -3,6 +3,8 @@ import {env} from "cloudflare:workers";
 import {notFound} from "next/navigation";
 import type {Evidence} from "../lib/models";
 import {publicDemoCatalog} from "../lib/public-demo";
+import {discoveryCatalog} from "../lib/discovery-catalog";
+import {brandFor,sourceFor,categoryFor} from "../lib/discovery";
 import {brandSlug,brandPath} from "../lib/evidence-path";
 const categoryName=(key?:string)=>key==="places-cafes"?"카페 및 베이커리":key??"카테고리";
 const brandNames=["스타벅스","컴포즈커피","이디야","투썸","빽다방","메가엠지씨커피","메가커피","더벤티"];
@@ -11,6 +13,12 @@ export async function lookup(kind:"e"|"q"|"c",slug:string){
  if(!env.DB)return null;
  if(kind==="e")slug=brandSlug(slug);
  const field={e:"slug",q:"questionSlug",c:"category"}[kind] as "slug"|"questionSlug"|"category";
+ const discovery=await discoveryCatalog();
+ const qs=kind==="q"?discovery.questions.filter(q=>q.slug===slug):kind==="c"&&slug!=="places-cafes"?[]:discovery.questions;
+ for(const q of qs){
+  const b=discovery.brands.find(b=>(kind!=="e"||b.slug===slug)&&q.answers.some(a=>a.entities.includes(b.id)));
+  if(b){const models=q.answers.filter(a=>a.entities.includes(b.id)).map(a=>a.name);return {name:b.name,entity:b.id,slug:b.slug,category:"places-cafes",question:q.text,questionSlug:q.slug,week:q.week,count:models.length,total:q.answers.length,models,source:sourceFor(q.slug),brandSource:brandFor(b.slug),categorySource:categoryFor,mode:"api"} satisfies Evidence;}
+ }
  const catalog=await publicDemoCatalog();
  const curated=catalog.items.find(item=>item[field]===slug);
  if(curated)return curated;
